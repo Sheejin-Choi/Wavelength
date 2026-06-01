@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wavelength</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-gradient"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span>Wavelength</span>
+    </div>
+    <div class="tagline">Find the number on the spectrum.</div>
+  </header>
+
+  <main id="app">
+
+    <!-- LANDING -->
+    <section id="view-landing" class="view active">
+      <div class="card glow">
+        <h1>A party game with friends</h1>
+        <p class="subtitle">One player picks a number on a spectrum. Everyone else guesses based on a one-word clue.</p>
+        <div class="row">
+          <button class="btn primary" data-go="host-setup">Create a game</button>
+          <button class="btn ghost" data-go="join">Join a game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOST SETUP -->
+    <section id="view-host-setup" class="view">
+      <div class="card">
+        <h2>Create a game</h2>
+        <label>Your name
+          <input id="host-name-input" type="text" placeholder="e.g. Alex" maxlength="24" />
+        </label>
+
+        <div class="settings-grid">
+          <label>Rounds
+            <input id="rounds-input" type="number" min="1" max="50" value="4" />
+          </label>
+          <label>Target score
+            <input id="target-input" type="number" min="1" max="200" value="10" />
+          </label>
+        </div>
+
+        <div class="settings-block">
+          <div class="settings-label">Clue-giver mode</div>
+          <div class="seg-control">
+            <button class="seg active" data-mode="rotating">Rotating</button>
+            <button class="seg" data-mode="fixed">Fixed</button>
+          </div>
+          <div class="muted small" id="mode-hint">Clue-giver rotates each round.</div>
+        </div>
+
+        <div class="settings-block">
+          <div class="settings-label">Points per band</div>
+          <div class="scoring-grid">
+            <label>Exact
+              <input class="scoring-input" data-key="exact" type="number" min="0" value="5" />
+            </label>
+            <label>Within 5
+              <input class="scoring-input" data-key="within5" type="number" min="0" value="4" />
+            </label>
+            <label>Within 10
+              <input class="scoring-input" data-key="within10" type="number" min="0" value="3" />
+            </label>
+            <label>Within 15
+              <input class="scoring-input" data-key="within15" type="number" min="0" value="2" />
+            </label>
+            <label>Within 20
+              <input class="scoring-input" data-key="within20" type="number" min="0" value="1" />
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="create-room-btn">Create room</button>
+          <button class="btn ghost" data-go="landing">Back</button>
+        </div>
+        <div id="create-error" class="error"></div>
+      </div>
+    </section>
+
+    <!-- JOIN -->
+    <section id="view-join" class="view">
+      <div class="card">
+        <h2>Join a game</h2>
+        <label>Your name
+          <input id="join-name-input" type="text" placeholder="e.g. Sam" maxlength="24" />
+        </label>
+        <label>Room code
+          <input id="join-code-input" type="text" placeholder="ABCD" maxlength="4" autocapitalize="characters" />
+        </label>
+        <div class="row">
+          <button class="btn primary" id="join-btn">Join</button>
+          <button class="btn ghost" data-go="landing">Back</button>
+        </div>
+        <div id="join-error" class="error"></div>
+      </div>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="view-lobby" class="view">
+      <div class="card">
+        <div class="lobby-head">
+          <div>
+            <h2>Lobby</h2>
+            <div class="muted">Share this code:</div>
+          </div>
+          <div class="big-code mono" id="lobby-code"></div>
+        </div>
+
+        <div class="lobby-players">
+          <div class="settings-label">Players</div>
+          <ul id="lobby-player-list" class="player-list"></ul>
+        </div>
+
+        <div id="lobby-host-controls" class="hidden">
+          <div class="settings-block">
+            <div class="settings-label">Mode</div>
+            <div class="seg-control" id="lobby-mode-control">
+              <button class="seg" data-mode="rotating">Rotating</button>
+              <button class="seg" data-mode="fixed">Fixed</button>
+            </div>
+            <div id="fixed-picker-wrap" class="hidden">
+              <div class="muted small">Pick the clue-giver:</div>
+              <select id="fixed-picker"></select>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <label>Rounds
+              <input id="lobby-rounds-input" type="number" min="1" max="50" />
+            </label>
+            <label>Target score
+              <input id="lobby-target-input" type="number" min="1" max="200" />
+            </label>
+          </div>
+
+          <div class="settings-block">
+            <div class="settings-label">Points per band</div>
+            <div class="scoring-grid">
+              <label>Exact
+                <input class="lobby-scoring-input" data-key="exact" type="number" min="0" />
+              </label>
+              <label>Within 5
+                <input class="lobby-scoring-input" data-key="within5" type="number" min="0" />
+              </label>
+              <label>Within 10
+                <input class="lobby-scoring-input" data-key="within10" type="number" min="0" />
+              </label>
+              <label>Within 15
+                <input class="lobby-scoring-input" data-key="within15" type="number" min="0" />
+              </label>
+              <label>Within 20
+                <input class="lobby-scoring-input" data-key="within20" type="number" min="0" />
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn primary" id="start-game-btn">Start game</button>
+          </div>
+        </div>
+        <div id="lobby-guest-msg" class="banner hidden">Waiting for the host to start the game…</div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="view-game" class="view game">
+      <div class="game-header">
+        <div class="game-meta">
+          <div class="pill">
+            <span class="muted small">Room</span>
+            <span id="game-code" class="mono"></span>
+          </div>
+          <div class="pill">
+            <span class="muted small">Round</span>
+            <span><span id="round-num">0</span>/<span id="round-max">0</span></span>
+          </div>
+          <div class="pill">
+            <span class="muted small">Target</span>
+            <span id="target-display">10</span>
+          </div>
+        </div>
+        <ul id="scoreboard" class="scoreboard"></ul>
+      </div>
+
+      <!-- CATEGORY PICK -->
+      <div id="phase-category" class="phase hidden">
+        <div class="card">
+          <div class="muted small" id="category-pick-banner"></div>
+          <div id="category-current" class="category-display hidden"></div>
+
+          <div id="category-picker">
+            <h3>Pick a category</h3>
+            <div class="row">
+              <button class="btn primary" id="random-cat-btn">Random category</button>
+            </div>
+            <div class="divider">or enter your own</div>
+            <div class="custom-cat-grid">
+              <label>Low (1)
+                <input id="cat-low" type="text" placeholder="e.g. Cold" maxlength="30" />
+              </label>
+              <label>High (100)
+                <input id="cat-high" type="text" placeholder="e.g. Hot" maxlength="30" />
+              </label>
+              <label>Subject
+                <input id="cat-subject" type="text" placeholder="e.g. foods" maxlength="40" />
+              </label>
+            </div>
+            <div class="row">
+              <button class="btn ghost" id="custom-cat-btn">Use custom</button>
+            </div>
+          </div>
+
+          <div id="category-confirm" class="hidden">
+            <div class="row">
+              <button class="btn primary" id="confirm-cat-btn">Lock in & continue</button>
+              <button class="btn ghost" id="reroll-cat-btn">Reroll</button>
+            </div>
+          </div>
+        </div>
+        <div id="category-waiting" class="card hidden">
+          <p><span id="waiting-name"></span> is picking a category…</p>
+        </div>
+      </div>
+
+      <!-- CLUE GIVING -->
+      <div id="phase-clue" class="phase hidden">
+        <div class="card">
+          <div id="clue-category" class="category-display"></div>
+
+          <div id="clue-giver-view" class="hidden">
+            <div class="spectrum">
+              <div class="spectrum-bar"></div>
+              <div id="spectrum-marker" class="spectrum-marker"></div>
+              <div class="spectrum-labels">
+                <span id="spec-low"></span>
+                <span id="spec-high"></span>
+              </div>
+            </div>
+            <div class="secret-number">Your secret number: <span id="secret-num"></span></div>
+            <label>Your clue
+              <input id="clue-input" type="text" placeholder="Something on the spectrum" maxlength="120" />
+            </label>
+            <div class="row">
+              <button class="btn primary" id="submit-clue-btn">Send clue</button>
+            </div>
+          </div>
+
+          <div id="clue-waiting" class="hidden">
+            <p><span id="clue-giver-name"></span> is thinking of a clue…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUESSING -->
+      <div id="phase-guess" class="phase hidden">
+        <div class="card">
+          <div id="guess-category" class="category-display"></div>
+          <div class="clue-card">
+            <div class="muted small">Clue from <span id="guess-clue-giver"></span></div>
+            <div class="clue-text" id="guess-clue-text"></div>
+          </div>
+
+          <div id="guesser-view" class="hidden">
+            <div class="spectrum">
+              <div class="spectrum-bar"></div>
+              <div id="guess-marker" class="spectrum-marker guess"></div>
+              <div class="spectrum-labels">
+                <span id="guess-spec-low"></span>
+                <span id="guess-spec-high"></span>
+              </div>
+            </div>
+            <input id="guess-slider" type="range" min="1" max="100" value="50" />
+            <div class="guess-num-row">
+              <span class="muted small">Your guess</span>
+              <span id="guess-number" class="big-num">50</span>
+            </div>
+            <div class="row">
+              <button class="btn primary" id="submit-guess-btn">Lock in guess</button>
+            </div>
+          </div>
+
+          <div id="guesser-locked" class="hidden">
+            <p>Guess locked. Waiting for others…</p>
+          </div>
+
+          <div id="clue-giver-waiting" class="hidden">
+            <p>Waiting for guesses…</p>
+          </div>
+
+          <div class="muted small guess-progress" id="guess-progress"></div>
+        </div>
+      </div>
+
+      <!-- REVEAL -->
+      <div id="phase-reveal" class="phase hidden">
+        <div class="card">
+          <div id="reveal-category" class="category-display"></div>
+          <div class="clue-card">
+            <div class="muted small">Clue from <span id="reveal-clue-giver"></span></div>
+            <div class="clue-text" id="reveal-clue-text"></div>
+          </div>
+
+          <div class="spectrum reveal-spectrum">
+            <div class="spectrum-bar"></div>
+            <div id="reveal-actual-marker" class="spectrum-marker actual"></div>
+            <div id="reveal-guess-markers"></div>
+            <div class="spectrum-labels">
+              <span id="reveal-spec-low"></span>
+              <span id="reveal-spec-high"></span>
+            </div>
+          </div>
+          <div class="actual-display">Actual: <span id="reveal-actual"></span></div>
+
+          <ul id="reveal-results" class="results-list"></ul>
+
+          <div id="reveal-host-controls" class="row hidden">
+            <button class="btn primary" id="next-round-btn">Next round</button>
+          </div>
+          <div id="reveal-guest-msg" class="banner hidden">Waiting for the host to advance…</div>
+        </div>
+      </div>
+
+      <!-- ENDED -->
+      <div id="phase-ended" class="phase hidden">
+        <div class="card glow">
+          <h1 id="winner-headline"></h1>
+          <ul id="final-scores" class="results-list"></ul>
+          <div id="ended-host-controls" class="row hidden">
+            <button class="btn primary" id="play-again-btn">Play again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" integrity="sha384-2huaZvOR9iDzHqslqwpR87isEmrfxqyWOF7hr7BY6KG0+hVKLoEXMPUJw3ynWuhO" crossorigin="anonymous"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
